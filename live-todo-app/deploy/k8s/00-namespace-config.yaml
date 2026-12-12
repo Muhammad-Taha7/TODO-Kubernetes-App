@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: live-todo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: live-todo
+data:
+  AUTH_PORT: "3001"
+  TODO_PORT: "3002"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: live-todo
+type: Opaque
+stringData:
+  AUTH_SECRET: "change-this-to-a-strong-random-secret"
+  MONGO_ROOT_USER: "todo_admin"
+  MONGO_ROOT_PASS: "change-this-db-password"
+  MONGO_URI: "mongodb://todo_admin:change-this-db-password@mongodb-service:27017/live_todo_db?authSource=admin"

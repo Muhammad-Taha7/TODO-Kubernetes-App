@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Todo — Tasks &amp; Ideas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Auth View (Login / Create Profile) -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Live Todo</h1>
+          <p class="subtitle">Personal tasks &amp; ideas workspace</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">
+          Login
+        </button>
+        <button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false">
+          Create Profile
+        </button>
+      </div>
+
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <div id="display-name-group" class="form-group hidden">
+          <label for="auth-display-name">Your Name</label>
+          <input
+            id="auth-display-name"
+            type="text"
+            placeholder=""
+            maxlength="50"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-username">Username</label>
+          <input
+            id="auth-username"
+            type="text"
+            placeholder=""
+            minlength="3"
+            maxlength="30"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="auth-password"
+              type="password"
+              placeholder="At least 6 characters"
+              minlength="6"
+              required
+            />
+            <button id="toggle-password-btn" class="password-toggle" type="button">Show</button>
+          </div>
+        </div>
+
+        <p id="auth-error" class="auth-error hidden" role="alert"></p>
+
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-full">
+          Login to Workspace
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Workspace View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Live Todo</h1>
+          <p class="subtitle">Personal tasks &amp; ideas</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="profile-pill" title="Signed in profile">
+          <span id="profile-avatar" class="profile-avatar">U</span>
+          <span id="profile-name" class="profile-name">@user</span>
+        </div>
+
+        <button id="toggle-json-btn" class="btn btn-secondary" type="button" aria-expanded="false" aria-controls="json-drawer">
+          <span class="btn-mono">{ }</span> Live JSON
+        </button>
+
+        <button id="logout-btn" class="btn btn-secondary" type="button">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="todo-panel" aria-label="Todo and Ideas Manager">
+        <div class="progress-card">
+          <div class="progress-info">
+            <span id="progress-label" class="progress-label">0 of 0 tasks completed</span>
+            <span id="progress-percent" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <form id="todo-form" class="add-form" autocomplete="off">
+          <div class="kind-switch" role="group" aria-label="Entry type">
+            <button type="button" class="kind-btn active" data-kind="task">Task</button>
+            <button type="button" class="kind-btn" data-kind="idea">Idea</button>
+          </div>
+
+          <div class="input-wrap">
+            <input
+              id="todo-input"
+              type="text"
+              placeholder="Write a new task..."
+              aria-label="New task or idea text"
+              maxlength="240"
+              required
+            />
+          </div>
+
+          <button id="add-submit-btn" type="submit" class="btn btn-accent">
+            + Add Task
+          </button>
+        </form>
+
+        <div class="toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter items">
+            <button class="tab active" data-filter="all" role="tab" aria-selected="true">
+              All <span id="count-all" class="count">0</span>
+            </button>
+            <button class="tab" data-filter="pending" role="tab" aria-selected="false">
+              Pending <span id="count-pending" class="count">0</span>
+            </button>
+            <button class="tab" data-filter="completed" role="tab" aria-selected="false">
+              Completed <span id="count-completed" class="count">0</span>
+            </button>
+            <button class="tab" data-filter="ideas" role="tab" aria-selected="false">
+              Ideas <span id="count-ideas" class="count">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <input
+              id="search-input"
+              type="search"
+              class="search-input"
+              placeholder="Search tasks &amp; ideas..."
+              aria-label="Search tasks and ideas"
+            />
+            <button id="clear-completed-btn" class="btn-ghost-danger hidden" type="button">
+              Clear completed
+            </button>
+          </div>
+        </div>
+
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <p id="empty-title" class="empty-title">Nothing here yet</p>
+          <p id="empty-desc" class="empty-desc">
+            Add a task or switch to <strong>Idea</strong> above to jot down your thoughts.
+          </p>
+        </div>
+      </section>
+
+      <aside id="json-drawer" class="json-drawer hidden" aria-label="Live JSON Inspector">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <h2>Live JSON</h2>
+            <span id="json-sync-meta" class="sync-meta">0 records</span>
+          </div>
+          <div class="drawer-actions">
+            <button id="copy-json-btn" class="icon-btn" type="button" title="Copy JSON to clipboard">Copy</button>
+            <button id="close-json-btn" class="icon-btn" type="button" aria-label="Close Live JSON drawer">✕</button>
+          </div>
+        </div>
+        <pre id="live-json-code" class="json-code">[]</pre>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
