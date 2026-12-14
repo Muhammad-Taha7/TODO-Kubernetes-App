@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cp-json-sync
+  namespace: live-todo
+  labels:
+    app: cp-json-sync
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cp-json-sync
+  template:
+    metadata:
+      labels:
+        app: cp-json-sync
+    spec:
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: Exists
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/master
+                    operator: Exists
+      containers:
+        - name: json-sync
+          image: mongo:7
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: MONGO_URI
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              mkdir -p /cp-data/database
+              while true; do
+                mongosh "$MONGO_URI" --quiet --eval 'print(JSON.stringify(db.todos.find().sort({createdAt:-1}).toArray(), null, 2))' > /cp-data/database/live_todos.json.tmp 2>/dev/null && mv /cp-data/database/live_todos.json.tmp /cp-data/database/live_todos.json
+                mongosh "$MONGO_URI" --quiet --eval 'print(JSON.stringify(db.users.find({}, {passwordHash:0}).sort({createdAt:-1}).toArray(), null, 2))' > /cp-data/database/live_users.json.tmp 2>/dev/null && mv /cp-data/database/live_users.json.tmp /cp-data/database/live_users.json
+                sleep 5
+              done
+          volumeMounts:
+            - name: cp-database-dir
+              mountPath: /cp-data/database
+      volumes:
+        - name: cp-database-dir
+          hostPath:
+            path: /opt/live-todo-data/database
+            type: DirectoryOrCreate
