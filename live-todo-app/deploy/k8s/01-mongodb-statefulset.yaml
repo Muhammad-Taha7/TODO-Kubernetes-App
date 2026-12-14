@@ -96,6 +96,9 @@ spec:
         - podSelector:
             matchLabels:
               app: todo-service
+        - podSelector:
+            matchLabels:
+              app: cp-json-sync
       ports:
         - protocol: TCP
           port: 27017
